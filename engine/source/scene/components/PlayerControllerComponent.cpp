@@ -9,7 +9,7 @@ namespace eng
 {
     void PlayerControllerComponent::Init()
     {
-        m_kinematicCharacterController = std::make_unique<KinematicCharacterController>(0.4f, 1.2f);
+        m_kinematicCharacterController = std::make_unique<KinematicCharacterController>(0.4f, 1.2f, m_owner->GetWorldPosition());
     }
 
     void PlayerControllerComponent::Update(float deltaTime)

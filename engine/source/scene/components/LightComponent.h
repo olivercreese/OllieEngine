@@ -10,6 +10,7 @@ namespace eng
     public:
         void Update(float deltaTime) override;
 
+        void LoadProperties(const nlohmann::json& json) override;
         void SetColor(const glm::vec3& color);
         const glm::vec3 GetColor() const;
     private: 

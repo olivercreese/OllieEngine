@@ -65,6 +65,9 @@ namespace eng
             return false;
         }
 
+        Scene::RegisterTypes();
+        m_application->RegisterTypes();
+
         glfwSetErrorCallback(glfwErrorCallback);
 
         if (!glfwInit())

@@ -4,6 +4,7 @@
 
 class TestObject : public eng::GameObject
 {
+    GAMEOBJECT(TestObject)
 public:
     TestObject();
 

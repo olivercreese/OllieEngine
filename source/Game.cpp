@@ -3,8 +3,16 @@
 #include <glm/gtc/quaternion.hpp>
 #include "Player.h"
 
+void Game::RegisterTypes()
+{
+    Player::Register();
+    TestObject::Register();
+}
+
 bool Game::Init() 
 {
+
+#if 0
     m_scene = new eng::Scene();
     eng::Engine::GetInstance().SetScene(m_scene);
 
@@ -30,7 +38,7 @@ bool Game::Init()
     ///////
 
     ///suzanne gltf model 
-    auto suzanneObject = eng::GameObject::LoadGLTF("models/suzanne/Suzanne.gltf");
+    auto suzanneObject = eng::GameObject::LoadGLTF("models/suzanne/Suzanne.gltf", m_scene);
     suzanneObject->SetPosition(glm::vec3(0.0f, -8.0f, -6.0f));
     ///////////
     
@@ -65,7 +73,12 @@ bool Game::Init()
     auto boxBody = std::make_shared<eng::RigidBody>(
         eng::BodyType::Dynamic, boxCollider, 5.0f, 0.5f);
     boxObj->AddComponent(new eng::PhysicsComponent(boxBody));
-    
+#endif
+
+    auto scene = eng::Scene::Load("scenes/scene.sc");
+    m_scene = scene;
+    eng::Engine::GetInstance().SetScene(scene.get());
+
     return true;
 }
 
