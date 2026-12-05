@@ -40,7 +40,7 @@ namespace eng
         TextureManager& GetTextureManager();
         PhysicsManager& GetPhysicsManager();
 
-        void SetScene(Scene* scene);
+        void SetScene(const std::shared_ptr<Scene>& scene);
         Scene* GetScene();
 
     private:
@@ -48,12 +48,12 @@ namespace eng
         std::chrono::steady_clock::time_point m_lastTimePoint;
         GLFWwindow* m_window = nullptr;
         InputManager m_inputManager;
-        GraphicsAPI m_graphicsAPI;
+        std::unique_ptr<GraphicsAPI> m_graphicsAPI;
         RenderQueue m_renderQueue;
         FileSystem m_fileSystem;
         TextureManager m_textureManager;
         PhysicsManager m_physicsManager;
-        std::unique_ptr<Scene> m_currentScene;
+        std::shared_ptr<Scene> m_currentScene;
     };
 
 

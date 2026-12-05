@@ -15,24 +15,7 @@ namespace eng
 
         m_VBO = graphicsAPI.CreateVertexBuffer(vertices);
         m_EBO = graphicsAPI.CreateIndexBuffer(indices);
-
-        glGenVertexArrays(1, &m_VAO);
-        glBindVertexArray(m_VAO);
-
-        glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
-
-        for (auto& element : m_vertexLayout.elements)
-        {
-            glVertexAttribPointer(element.index, element.size, element.type, GL_FALSE,
-                m_vertexLayout.stride, (void*)(uintptr_t)element.offset);
-            glEnableVertexAttribArray(element.index);
-        }
-
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
-
-        glBindVertexArray(0);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+        m_VAO = graphicsAPI.CreateVertexArray(m_vertexLayout, m_VBO, m_EBO);
 
         m_vertexCount = (vertices.size() * sizeof(float)) / m_vertexLayout.stride;
         m_indexCount = indices.size();
@@ -45,40 +28,24 @@ namespace eng
         auto& graphicsAPI = Engine::GetInstance().GetGraphicsAPI();
 
         m_VBO = graphicsAPI.CreateVertexBuffer(vertices);
-
-        glGenVertexArrays(1, &m_VAO);
-        glBindVertexArray(m_VAO);
-
-        glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
-
-        for (auto& element : m_vertexLayout.elements)
-        {
-            glVertexAttribPointer(element.index, element.size, element.type, GL_FALSE,
-                m_vertexLayout.stride, (void*)(uintptr_t)element.offset);
-            glEnableVertexAttribArray(element.index);
-        }
-
-        glBindVertexArray(0);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        m_VAO = graphicsAPI.CreateVertexArray(m_vertexLayout, m_VBO, 0); // 0 = no index buffer
 
         m_vertexCount = (vertices.size() * sizeof(float)) / m_vertexLayout.stride;
     }
 
-    void Mesh::Bind()
+    VertexArrayHandle Mesh::GetVertexArray() const
     {
-        glBindVertexArray(m_VAO);
+        return m_VAO;
     }
 
-    void Mesh::Draw()
+    size_t Mesh::GetVertexCount() const
     {
-        if (m_indexCount > 0)
-        {
-            glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(m_indexCount), GL_UNSIGNED_INT, 0);
-        }
-        else
-        {
-            glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(m_vertexCount));
-        }
+        return m_vertexCount;
+    }
+
+    size_t Mesh::GetIndexCount() const
+    {
+        return m_indexCount;
     }
 
     std::shared_ptr<Mesh> Mesh::CreateBox(const glm::vec3& extents)
@@ -151,28 +118,28 @@ namespace eng
         vertexLayout.elements.push_back({
             VertexElement::PositionIndex,
             3,
-            GL_FLOAT,
+            VertexElementType::Float,
             0
             });
         // Color
         vertexLayout.elements.push_back({
             VertexElement::ColorIndex,
             3,
-            GL_FLOAT,
+            VertexElementType::Float,
             sizeof(float) * 3
             });
         // UV
         vertexLayout.elements.push_back({
             VertexElement::UVIndex,
             2,
-            GL_FLOAT,
+            VertexElementType::Float,
             sizeof(float) * 6
             });
         // Normal
         vertexLayout.elements.push_back({
             VertexElement::NormalIndex,
             3,
-            GL_FLOAT,
+            VertexElementType::Float,
             sizeof(float) * 8
             });
         vertexLayout.stride = sizeof(float) * 11;
@@ -249,7 +216,7 @@ namespace eng
                     }
 
                     VertexElement element;
-                    element.type = GL_FLOAT;
+                    element.type = VertexElementType::Float;
 
                     switch (attr.type)
                     {

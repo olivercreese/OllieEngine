@@ -1,5 +1,5 @@
 #pragma once 
-#include <GL/glew.h>
+#include "graphics/GraphicsAPI.h"
 #include "graphics/VertexLayout.h"
 
 #include <glm/vec3.hpp>
@@ -17,16 +17,17 @@ namespace eng
         Mesh(const Mesh&) = delete;
         Mesh& operator=(const Mesh&) = delete;
 
-        void Bind();
-        void Draw();
+        VertexArrayHandle GetVertexArray() const;
+        size_t GetVertexCount() const;
+        size_t GetIndexCount() const;
 
         static std::shared_ptr<Mesh> CreateBox(const glm::vec3& extents = glm::vec3(1.0f));
 
     private:
         VertexLayout m_vertexLayout;
-        GLuint m_VBO = 0;
-        GLuint m_EBO = 0;
-        GLuint m_VAO = 0;
+        BufferHandle m_VBO = 0;
+        BufferHandle m_EBO = 0;
+        VertexArrayHandle m_VAO = 0;
 
         size_t m_vertexCount = 0;
         size_t m_indexCount = 0;

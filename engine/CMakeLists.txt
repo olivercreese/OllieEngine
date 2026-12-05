@@ -22,6 +22,8 @@ set(PROJECT_SOURCE_FILES
 	source/graphics/ShaderProgram.cpp
 	source/graphics/GraphicsAPI.h
 	source/graphics/GraphicsAPI.cpp
+	source/graphics/opengl/OpenGLGraphicsAPI.h
+	source/graphics/opengl/OpenGLGraphicsAPI.cpp
 	source/graphics/Texture.h
 	source/graphics/Texture.cpp
 	source/render/Material.h

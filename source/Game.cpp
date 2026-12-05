@@ -77,7 +77,7 @@ bool Game::Init()
 
     auto scene = eng::Scene::Load("scenes/scene.sc");
     m_scene = scene;
-    eng::Engine::GetInstance().SetScene(scene.get());
+    eng::Engine::GetInstance().SetScene(scene);
 
     return true;
 }

@@ -16,36 +16,16 @@ namespace eng
     {
         if (m_textureID > 0)
         {
-            glDeleteTextures(1, &m_textureID);
+            Engine::GetInstance().GetGraphicsAPI().DestroyTexture(m_textureID);
         }
     }
-    GLuint Texture::GetID() const
+    TextureHandle Texture::GetID() const
     {
         return m_textureID;
     }
     void Texture::Init(int width, int height, int numChannels, unsigned char* data)
     {
-        glGenTextures(1, &m_textureID);
-        glBindTexture(GL_TEXTURE_2D, m_textureID);
-
-        GLint internalFormat = GL_RGB;
-        GLenum format = GL_RGB;
-
-        if (numChannels == 4)
-        {
-            internalFormat = GL_RGBA;
-            format = GL_RGBA;
-        }
-
-        glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-
-        glGenerateMipmap(GL_TEXTURE_2D);
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        m_textureID = Engine::GetInstance().GetGraphicsAPI().CreateTexture(width, height, numChannels, data);
     }
     
 

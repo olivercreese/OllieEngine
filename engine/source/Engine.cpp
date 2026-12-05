@@ -3,7 +3,7 @@
 #include "scene/GameObject.h"
 #include "scene/Component.h"
 #include "scene/components/CameraComponent.h"
-#include <GL/glew.h>
+#include "graphics/opengl/OpenGLGraphicsAPI.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 
@@ -95,13 +95,13 @@ namespace eng
 
         glfwMakeContextCurrent(m_window);
 
-        if (glewInit() != GLEW_OK)
+        // Pick the graphics backend here, the rest of the engine only sees the GraphicsAPI interface
+        m_graphicsAPI = std::make_unique<OpenGLGraphicsAPI>();
+        if (!m_graphicsAPI->Init())
         {
             glfwTerminate();
             return false;
         }
-
-        m_graphicsAPI.Init();
 
         m_physicsManager.Init();
 
@@ -128,8 +128,8 @@ namespace eng
 
             m_application->Update(deltaTime);
 
-            m_graphicsAPI.SetClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-            m_graphicsAPI.ClearBuffers();
+            m_graphicsAPI->SetClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+            m_graphicsAPI->ClearBuffers();
 
             CameraData cameraData;
             std::vector<LightData> lights;
@@ -156,7 +156,7 @@ namespace eng
                 lights = m_currentScene->CollectLights();
             }
 
-            m_renderQueue.Draw(m_graphicsAPI, cameraData, lights);
+            m_renderQueue.Draw(*m_graphicsAPI, cameraData, lights);
 
             glfwSwapBuffers(m_window);
 
@@ -195,7 +195,7 @@ namespace eng
 
     GraphicsAPI& Engine::GetGraphicsAPI()
     {
-        return m_graphicsAPI;
+        return *m_graphicsAPI;
     }
 
     RenderQueue& Engine::GetRenderQueue()
@@ -218,9 +218,9 @@ namespace eng
         return m_physicsManager;
     }
 
-    void Engine::SetScene(Scene* scene)
+    void Engine::SetScene(const std::shared_ptr<Scene>& scene)
     {
-        m_currentScene.reset(scene);
+        m_currentScene = scene;
     }
 
     Scene* Engine::GetScene()

@@ -1,33 +1,38 @@
 #include "graphics/ShaderProgram.h"
 #include "graphics/Texture.h"
-#include <glm/gtc/type_ptr.hpp>
+#include "Engine.h"
 
 namespace eng
 {
 
-    ShaderProgram::ShaderProgram(GLuint shaderProgramID) : m_shaderProgramID(shaderProgramID)
+    ShaderProgram::ShaderProgram(ShaderHandle shaderProgramID) : m_shaderProgramID(shaderProgramID)
     {
     }
 
     ShaderProgram::~ShaderProgram()
     {
-        glDeleteProgram(m_shaderProgramID);
+        Engine::GetInstance().GetGraphicsAPI().DestroyShaderProgram(m_shaderProgramID);
     }
 
     void ShaderProgram::Bind()
     {
-        glUseProgram(m_shaderProgramID);
+        Engine::GetInstance().GetGraphicsAPI().BindShaderProgram(this);
         m_currentTextureUnit = 0;
     }
 
-    GLint ShaderProgram::GetUniformLocation(const std::string& name) 
+    ShaderHandle ShaderProgram::GetID() const
+    {
+        return m_shaderProgramID;
+    }
+
+    int ShaderProgram::GetUniformLocation(const std::string& name) 
     {
         auto it = m_uniformLocationCache.find(name);
         if (it != m_uniformLocationCache.end()) 
         {
             return it->second;
         }
-        GLint location = glGetUniformLocation(m_shaderProgramID, name.c_str());
+        int location = Engine::GetInstance().GetGraphicsAPI().GetUniformLocation(m_shaderProgramID, name);
         m_uniformLocationCache[name] = location;
         return location;
     }
@@ -35,34 +40,31 @@ namespace eng
     void ShaderProgram::SetUniform(const std::string& name, float value)
     {
         auto location = GetUniformLocation(name);
-        glUniform1f(location, value);
+        Engine::GetInstance().GetGraphicsAPI().SetUniform(location, value);
     }
 
     void ShaderProgram::SetUniform(const std::string& name, float v0, float v1)
     {
         auto location = GetUniformLocation(name);
-        glUniform2f(location, v0, v1);
+        Engine::GetInstance().GetGraphicsAPI().SetUniform(location, v0, v1);
     }
 
     void ShaderProgram::SetUniform(const std::string& name, const glm::mat4& mat)
     {
         auto location = GetUniformLocation(name);
-        glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(mat)); 
+        Engine::GetInstance().GetGraphicsAPI().SetUniform(location, mat);
     }
 
     void ShaderProgram::SetUniform(const std::string& name, const glm::vec3& value)
     {
         auto location = GetUniformLocation(name);
-        glUniform3fv(location, 1, glm::value_ptr(value));
+        Engine::GetInstance().GetGraphicsAPI().SetUniform(location, value);
     }
 
     void ShaderProgram::SetTexture(const std::string& name, Texture* texture)
     {
         auto location = GetUniformLocation(name);
-
-        glActiveTexture(GL_TEXTURE0 + m_currentTextureUnit);
-        glBindTexture(GL_TEXTURE_2D, texture->GetID());
-        glUniform1i(location, m_currentTextureUnit);
+        Engine::GetInstance().GetGraphicsAPI().SetTexture(location, m_currentTextureUnit, texture);
         ++m_currentTextureUnit;
     }
 

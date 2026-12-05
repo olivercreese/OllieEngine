@@ -314,7 +314,7 @@ namespace eng
                     }
 
                     VertexElement element;
-                    element.type = GL_FLOAT;
+                    element.type = VertexElementType::Float;
 
                     switch (attr.type)
                     {
