@@ -54,8 +54,9 @@ set(PROJECT_SOURCE_FILES
 	source/scene/components/PhysicsComponent.cpp
 	source/io/FileSystem.h
 	source/io/FileSystem.cpp
-	source/physics/PhysicsManager.h
-	source/physics/PhysicsManager.cpp
+	source/physics/PhysicsAPI.h
+	source/physics/bullet/BulletPhysicsAPI.h
+	source/physics/bullet/BulletPhysicsAPI.cpp
 	source/physics/Collider.h
 	source/physics/Collider.cpp
 	source/physics/RigidBody.h

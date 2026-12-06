@@ -1,27 +1,22 @@
 #pragma once
+#include "physics/PhysicsAPI.h"
 #include "physics/Collider.h"
 #include <glm/gtc/quaternion.hpp>
 
 #include <memory>
 
-class btRigidBody;
-
 namespace eng
 {
-    enum class BodyType
-    {
-        Static,
-        Dynamic,
-        Kinematic
-    };
-
+    // Engine side of a physics body. It keeps its settings until AddToWorld(),
+    // then the PhysicsAPI creates the real body and hands back a handle.
     class RigidBody
     {
     public:
         RigidBody(BodyType type, const std::shared_ptr<Collider>& collider, float mass, float friction);
         ~RigidBody();
-        btRigidBody* GetBody();
-        void SetAddedToWorld(bool added);
+
+        void AddToWorld();
+        void RemoveFromWorld();
         bool IsAddedToWorld() const;
 
         BodyType GetType() const;
@@ -32,11 +27,14 @@ namespace eng
         glm::quat GetRotation() const;
 
     private:
-        std::unique_ptr<btRigidBody> m_body;
+        BodyHandle m_handle = InvalidPhysicsHandle;
         BodyType m_type = BodyType::Static;
         std::shared_ptr<Collider> m_collider;
         float m_mass = 0.0f;
         float m_friction = 0.5f;
-        bool m_addedToWorld = false;
+
+        // Used before the body is in the world (and passed in when it gets created)
+        glm::vec3 m_position = glm::vec3(0.0f);
+        glm::quat m_rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
     };
 }

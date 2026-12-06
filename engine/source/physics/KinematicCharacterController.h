@@ -1,13 +1,12 @@
 #pragma once
-#include <memory>
+#include "physics/PhysicsAPI.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-class btPairCachingGhostObject;
-class btKinematicCharacterController;
-
 namespace eng
 {
+    // Engine side of the player's character. The capsule itself lives in the physics backend,
+    // this class just holds its handle and adds the engine's own rules (eye height, only jump when grounded).
     class KinematicCharacterController
     {
     public:
@@ -25,8 +24,6 @@ namespace eng
         float m_height = 1.2f;
         float m_radius = 0.4f;
 
-        std::unique_ptr<btPairCachingGhostObject> m_ghost;
-        std::unique_ptr<btKinematicCharacterController> m_controller;
-
+        CharacterHandle m_handle = InvalidPhysicsHandle;
     };
 }

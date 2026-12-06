@@ -1,35 +1,28 @@
 #include "physics/Collider.h"
 
-#include <btBulletDynamicsCommon.h>
-
 namespace eng
 {
-    Collider::~Collider()
+    const ColliderDesc& Collider::GetDesc() const
     {
-        if (m_shape)
-        {
-            delete m_shape;
-        }
-    }
-
-    btCollisionShape* Collider::GetShape()
-    {
-        return m_shape;
+        return m_desc;
     }
 
     BoxCollider::BoxCollider(const glm::vec3& extents)
     {
-        glm::vec3 halfExtents = extents * 0.5f;
-        m_shape = new btBoxShape(btVector3(halfExtents.x, halfExtents.y, halfExtents.z));
+        m_desc.type = ColliderType::Box;
+        m_desc.halfExtents = extents * 0.5f;
     }
 
     SphereCollider::SphereCollider(float radius)
     {
-        m_shape = new btSphereShape(radius);
+        m_desc.type = ColliderType::Sphere;
+        m_desc.radius = radius;
     }
 
     CapsuleCollider::CapsuleCollider(float radius, float height)
     {
-        m_shape = new btCapsuleShape(btScalar(radius), btScalar(height));
+        m_desc.type = ColliderType::Capsule;
+        m_desc.radius = radius;
+        m_desc.height = height;
     }
 }

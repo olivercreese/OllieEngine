@@ -1,67 +1,48 @@
 #include "physics/RigidBody.h"
 #include "Engine.h"
 
-#include <btBulletCollisionCommon.h>
-#include <btBulletDynamicsCommon.h>
-
 namespace eng
 {
     RigidBody::RigidBody(BodyType type, const std::shared_ptr<Collider>& collider, float mass, float friction)
         : m_type(type), m_collider(collider), m_mass(mass), m_friction(friction)
     {
-        if (!collider)
-        {
-            return;
-        }
-
-        btVector3 inertia(0, 0, 0);
-        if (m_type == BodyType::Dynamic && mass > 0.0f && m_collider->GetShape())
-        {
-            m_collider->GetShape()->calculateLocalInertia(btScalar(mass), inertia);
-        }
-
-        btTransform transform;
-        transform.setIdentity();
-        btDefaultMotionState* motionState = new btDefaultMotionState(transform);
-
-        
-        btRigidBody::btRigidBodyConstructionInfo info(
-            (m_type == BodyType::Dynamic) ? btScalar(mass) : btScalar(0),
-            motionState, m_collider->GetShape(), inertia
-        );
-
-        m_body = std::make_unique<btRigidBody>(info);
-        m_body->setFriction(friction);
-
-        if (m_type == BodyType::Kinematic)
-        {
-            m_body->setCollisionFlags(m_body->getCollisionFlags() | btCollisionObject::CF_KINEMATIC_OBJECT);
-            m_body->setActivationState(DISABLE_DEACTIVATION);
-        }
-
     }
 
     RigidBody::~RigidBody()
     {
-        if (m_addedToWorld)
+        RemoveFromWorld();
+    }
+
+    void RigidBody::AddToWorld()
+    {
+        if (!m_collider || IsAddedToWorld())
         {
-            Engine::GetInstance().GetPhysicsManager().RemoveRigidBody(this);
+            return;
+        }
+
+        BodyDesc desc;
+        desc.type = m_type;
+        desc.collider = m_collider->GetDesc();
+        desc.mass = m_mass;
+        desc.friction = m_friction;
+        desc.position = m_position;
+        desc.rotation = m_rotation;
+
+        m_handle = Engine::GetInstance().GetPhysicsAPI().CreateBody(desc);
+    }
+
+    void RigidBody::RemoveFromWorld()
+    {
+        if (IsAddedToWorld())
+        {
+            Engine::GetInstance().GetPhysicsAPI().DestroyBody(m_handle);
+            m_handle = InvalidPhysicsHandle;
         }
     }
 
-    btRigidBody* RigidBody::GetBody()
-    {
-        return m_body.get();
-    }
-    
-    void RigidBody::SetAddedToWorld(bool added)
-    {
-        m_addedToWorld = added;
-    }
-    
     bool RigidBody::IsAddedToWorld() const
     {
-        return m_addedToWorld;
+        return m_handle != InvalidPhysicsHandle;
     }
 
     BodyType RigidBody::GetType() const
@@ -71,45 +52,37 @@ namespace eng
 
     void RigidBody::SetPosition(const glm::vec3& pos)
     {
-        if (!m_body)
+        m_position = pos;
+        if (IsAddedToWorld())
         {
-            return;
+            Engine::GetInstance().GetPhysicsAPI().SetBodyTransform(m_handle, m_position, GetRotation());
         }
-
-        auto& tr = m_body->getWorldTransform();
-        tr.setOrigin(btVector3(btScalar(pos.x), btScalar(pos.y), btScalar(pos.z)));
-        if (m_body->getMotionState())
-        {
-            m_body->getMotionState()->setWorldTransform(tr);
-        }
-        m_body->setWorldTransform(tr);
     }
 
     glm::vec3 RigidBody::GetPosition() const
     {
-        const auto& pos = m_body->getWorldTransform().getOrigin();
-        return glm::vec3(pos.x(), pos.y(), pos.z());
+        if (IsAddedToWorld())
+        {
+            return Engine::GetInstance().GetPhysicsAPI().GetBodyPosition(m_handle);
+        }
+        return m_position;
     }
 
     void RigidBody::SetRotation(const glm::quat& rot)
     {
-        if (!m_body)
+        m_rotation = rot;
+        if (IsAddedToWorld())
         {
-            return;
+            Engine::GetInstance().GetPhysicsAPI().SetBodyTransform(m_handle, GetPosition(), m_rotation);
         }
-
-        auto& tr = m_body->getWorldTransform();
-        tr.setRotation(btQuaternion(btScalar(rot.x), btScalar(rot.y), btScalar(rot.z), btScalar(rot.w)));
-        if (m_body->getMotionState())
-        {
-            m_body->getMotionState()->setWorldTransform(tr);
-        }
-        m_body->setWorldTransform(tr);
     }
 
     glm::quat RigidBody::GetRotation() const
     {
-        const auto& rot = m_body->getWorldTransform().getRotation();
-        return glm::quat(rot.w(), rot.x(), rot.y(), rot.z());
+        if (IsAddedToWorld())
+        {
+            return Engine::GetInstance().GetPhysicsAPI().GetBodyRotation(m_handle);
+        }
+        return m_rotation;
     }
 }

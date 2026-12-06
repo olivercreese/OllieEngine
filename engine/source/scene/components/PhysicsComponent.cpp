@@ -90,7 +90,7 @@ namespace eng
         m_rigidBody->SetPosition(pos);
         m_rigidBody->SetRotation(rot);
 
-        Engine::GetInstance().GetPhysicsManager().AddRigidBody(m_rigidBody.get());
+        m_rigidBody->AddToWorld();
     }
 
     void PhysicsComponent::Update(float deltaTime) 

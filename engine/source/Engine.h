@@ -5,7 +5,7 @@
 #include "render/RenderQueue.h"
 #include "scene/Scene.h"
 #include "io/FileSystem.h"
-#include "physics/PhysicsManager.h"
+#include "physics/PhysicsAPI.h"
 #include <memory>
 #include <chrono>
 
@@ -38,7 +38,7 @@ namespace eng
         RenderQueue& GetRenderQueue();
         FileSystem& GetFileSystem();
         TextureManager& GetTextureManager();
-        PhysicsManager& GetPhysicsManager();
+        PhysicsAPI& GetPhysicsAPI();
 
         void SetScene(const std::shared_ptr<Scene>& scene);
         Scene* GetScene();
@@ -52,7 +52,7 @@ namespace eng
         RenderQueue m_renderQueue;
         FileSystem m_fileSystem;
         TextureManager m_textureManager;
-        PhysicsManager m_physicsManager;
+        std::unique_ptr<PhysicsAPI> m_physicsAPI;
         std::shared_ptr<Scene> m_currentScene;
     };
 

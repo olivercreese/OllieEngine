@@ -4,6 +4,7 @@
 #include "scene/Component.h"
 #include "scene/components/CameraComponent.h"
 #include "graphics/opengl/OpenGLGraphicsAPI.h"
+#include "physics/bullet/BulletPhysicsAPI.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 
@@ -103,7 +104,13 @@ namespace eng
             return false;
         }
 
-        m_physicsManager.Init();
+        // Pick the physics backend here, the rest of the engine only sees the PhysicsAPI interface
+        m_physicsAPI = std::make_unique<BulletPhysicsAPI>();
+        if (!m_physicsAPI->Init())
+        {
+            glfwTerminate();
+            return false;
+        }
 
         return m_application->Init();
     }
@@ -124,7 +131,7 @@ namespace eng
             float deltaTime = std::chrono::duration<float>(now - m_lastTimePoint).count();
             m_lastTimePoint = now;
 
-            m_physicsManager.Update(deltaTime);
+            m_physicsAPI->Step(deltaTime);
 
             m_application->Update(deltaTime);
 
@@ -213,9 +220,9 @@ namespace eng
         return m_textureManager;
     }
 
-    PhysicsManager& Engine::GetPhysicsManager()
+    PhysicsAPI& Engine::GetPhysicsAPI()
     {
-        return m_physicsManager;
+        return *m_physicsAPI;
     }
 
     void Engine::SetScene(const std::shared_ptr<Scene>& scene)
