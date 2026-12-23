@@ -6,6 +6,7 @@
 #include "scene/Scene.h"
 #include "io/FileSystem.h"
 #include "physics/PhysicsAPI.h"
+#include "audio/AudioManager.h"
 #include <memory>
 #include <chrono>
 
@@ -39,6 +40,7 @@ namespace eng
         FileSystem& GetFileSystem();
         TextureManager& GetTextureManager();
         PhysicsAPI& GetPhysicsAPI();
+        AudioManager& GetAudioManager();
 
         void SetScene(const std::shared_ptr<Scene>& scene);
         Scene* GetScene();
@@ -52,6 +54,7 @@ namespace eng
         RenderQueue m_renderQueue;
         FileSystem m_fileSystem;
         TextureManager m_textureManager;
+        AudioManager m_audioManager;
         std::unique_ptr<PhysicsAPI> m_physicsAPI;
         std::shared_ptr<Scene> m_currentScene;
     };

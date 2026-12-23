@@ -78,4 +78,14 @@ namespace eng
         
         m_owner->SetPosition(m_kinematicCharacterController->GetPosition());
     }
+
+    bool PlayerControllerComponent::OnGround() const
+    {
+        if (m_kinematicCharacterController)
+        {
+            return m_kinematicCharacterController->OnGround();
+        }
+        return false;
+    }
+
 }

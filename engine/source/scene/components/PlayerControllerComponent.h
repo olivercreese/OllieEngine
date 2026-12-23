@@ -12,6 +12,7 @@ namespace eng
     public:
         void Init() override;
         void Update(float deltaTime) override;
+        bool OnGround() const;
 
     private:
         float m_sensitivity = 4.5f;

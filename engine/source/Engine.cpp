@@ -112,6 +112,8 @@ namespace eng
             return false;
         }
 
+        m_audioManager.Init();
+
         return m_application->Init();
     }
 
@@ -223,6 +225,11 @@ namespace eng
     PhysicsAPI& Engine::GetPhysicsAPI()
     {
         return *m_physicsAPI;
+    }
+
+    AudioManager& Engine::GetAudioManager()
+    {
+        return m_audioManager;
     }
 
     void Engine::SetScene(const std::shared_ptr<Scene>& scene)
